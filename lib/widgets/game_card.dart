@@ -25,7 +25,7 @@ class GameCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: GameCover(game: game)),
+            Expanded(child: GameCover(url: game.thumbnail)),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -35,32 +35,26 @@ class GameCard extends StatelessWidget {
                     game.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    game.genreName,
-                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                    game.genre,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.star, size: 16, color: Colors.amber),
-                          const SizedBox(width: 2),
-                          Text('${game.rating}', style: const TextStyle(fontSize: 13)),
-                        ],
-                      ),
-                      Text(
-                        game.priceText,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: scheme.primary,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    game.priceText,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: scheme.primary,
+                    ),
                   ),
                 ],
               ),

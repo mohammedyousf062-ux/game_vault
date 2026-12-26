@@ -1,31 +1,39 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../data/games_data.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/games_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/error_retry.dart';
 import '../widgets/game_card.dart';
 import 'game_details_page.dart';
 import 'settings_page.dart';
 
 class HomePage extends StatefulWidget {
-  final ValueChanged<bool> onThemeChanged;
-
-  const HomePage({super.key, required this.onThemeChanged});
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  final List<String> _genres = ['all', 'action', 'rpg', 'strategy', 'casual'];
-  String _selectedGenre = 'all';
+  final List<String> _genres = ['all', 'shooter', 'mmorpg', 'strategy'];
+
+  @override
+  void initState() {
+    super.initState();
+    // Ask for the games right after the page is created.
+    Future.microtask(() {
+      if (mounted) context.read<GamesProvider>().loadGames();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Keep only the games that match the selected genre.
-    final games = _selectedGenre == 'all'
-        ? allGames
-        : allGames.where((g) => g.genre == _selectedGenre).toList();
+    Localizations.localeOf(context); // rebuild when the language changes
+    final provider = context.watch<GamesProvider>();
+    final games = provider.games;
 
     return Scaffold(
       appBar: AppBar(
@@ -37,9 +45,7 @@ class _HomePageState extends State<HomePage> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => SettingsPage(onThemeChanged: widget.onThemeChanged),
-                ),
+                MaterialPageRoute(builder: (_) => const SettingsPage()),
               );
             },
           ),
@@ -61,37 +67,47 @@ class _HomePageState extends State<HomePage> {
                 final genre = _genres[index];
                 return ChoiceChip(
                   label: Text('genre_$genre'.tr()),
-                  selected: _selectedGenre == genre,
-                  onSelected: (_) => setState(() => _selectedGenre = genre),
+                  selected: provider.selectedGenre == genre,
+                  onSelected: (_) => provider.selectGenre(genre),
                 );
               },
             ),
           ),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(
-                AppTheme.padding, 4, AppTheme.padding, AppTheme.padding,
-              ),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: AppTheme.padding,
-                mainAxisSpacing: AppTheme.padding,
-                childAspectRatio: 0.78,
-              ),
-              itemCount: games.length,
-              itemBuilder: (context, index) {
-                final game = games[index];
-                return GameCard(
-                  game: game,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => GameDetailsPage(game: game)),
-                    );
-                  },
-                );
-              },
-            ),
+            child: provider.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : provider.hasError
+                ? ErrorRetry(onRetry: provider.loadGames)
+                : GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.padding,
+                      4,
+                      AppTheme.padding,
+                      AppTheme.padding,
+                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: AppTheme.padding,
+                          mainAxisSpacing: AppTheme.padding,
+                          childAspectRatio: 0.78,
+                        ),
+                    itemCount: games.length,
+                    itemBuilder: (context, index) {
+                      final game = games[index];
+                      return GameCard(
+                        game: game,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => GameDetailsPage(gameId: game.id),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
           ),
         ],
       ),

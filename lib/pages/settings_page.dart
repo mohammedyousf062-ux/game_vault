@@ -1,21 +1,24 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import 'package:provider/provider.dart';
+
+import '../providers/language_provider.dart';
+import '../providers/theme_provider.dart';
+import '../providers/user_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/settings_tile.dart';
 import 'login_page.dart';
 
 class SettingsPage extends StatelessWidget {
-  final ValueChanged<bool> onThemeChanged;
-
-  const SettingsPage({super.key, required this.onThemeChanged});
+  const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Read the real current theme, so the switch is always correct.
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isArabic = context.locale.languageCode == 'ar';
+    final theme = context.watch<ThemeProvider>();
+    context.watch<LanguageProvider>();
+    Localizations.localeOf(context); // rebuild when the language changes
 
     return Scaffold(
       appBar: AppBar(title: Text('settings'.tr())),
@@ -27,28 +30,29 @@ class SettingsPage extends StatelessWidget {
               icon: Icons.language,
               title: 'language'.tr(),
               trailing: OutlinedButton(
-                onPressed: () {
-                  // Switch between Arabic and English (easy_localization).
-                  context.setLocale(Locale(isArabic ? 'en' : 'ar'));
-                },
+                onPressed: () =>
+                    context.read<LanguageProvider>().toggle(context),
                 child: Text('other_language'.tr()),
               ),
             ),
             SettingsTile(
               icon: Icons.dark_mode,
               title: 'dark_mode'.tr(),
-              trailing: Switch(value: isDark, onChanged: onThemeChanged),
+              trailing: Switch(
+                value: theme.isDark,
+                onChanged: theme.changeTheme,
+              ),
             ),
             const Spacer(),
             CustomButton(
               text: 'logout'.tr(),
               icon: Icons.logout,
-              onPressed: () {
+              onPressed: () async {
+                await context.read<UserProvider>().logout();
+                if (!context.mounted) return;
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => LoginPage(onThemeChanged: onThemeChanged),
-                  ),
+                  MaterialPageRoute(builder: (_) => const LoginPage()),
                   (route) => false,
                 );
               },

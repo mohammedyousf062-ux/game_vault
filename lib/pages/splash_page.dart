@@ -6,9 +6,7 @@ import '../theme/app_theme.dart';
 import 'onboarding_page.dart';
 
 class SplashPage extends StatefulWidget {
-  final ValueChanged<bool> onThemeChanged;
-
-  const SplashPage({super.key, required this.onThemeChanged});
+  const SplashPage({super.key});
 
   @override
   State<SplashPage> createState() => _SplashPageState();
@@ -23,9 +21,7 @@ class _SplashPageState extends State<SplashPage> {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => OnboardingPage(onThemeChanged: widget.onThemeChanged),
-        ),
+        MaterialPageRoute(builder: (_) => const OnboardingPage()),
       );
     });
   }

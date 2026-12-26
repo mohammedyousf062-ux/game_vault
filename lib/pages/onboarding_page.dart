@@ -7,14 +7,12 @@ import '../widgets/onboarding_image.dart';
 import 'login_page.dart';
 
 class OnboardingPage extends StatelessWidget {
-  final ValueChanged<bool> onThemeChanged;
-
-  const OnboardingPage({super.key, required this.onThemeChanged});
+  const OnboardingPage({super.key});
 
   void _goToLogin(BuildContext context) {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => LoginPage(onThemeChanged: onThemeChanged)),
+      MaterialPageRoute(builder: (_) => const LoginPage()),
     );
   }
 
@@ -55,8 +53,14 @@ class OnboardingPage extends StatelessWidget {
       ],
       showSkipButton: true,
       skip: Text('skip'.tr()),
-      next: Text('next'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
-      done: Text('done'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
+      next: Text(
+        'next'.tr(),
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
+      done: Text(
+        'done'.tr(),
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       onSkip: () => _goToLogin(context),
       onDone: () => _goToLogin(context),
       dotsDecorator: DotsDecorator(

@@ -1,34 +1,22 @@
 import 'package:flutter/material.dart';
 
-import '../models/game.dart';
-
-/// A colorful "picture" for a game: gradient background + big icon.
+/// The game picture from the internet.
 class GameCover extends StatelessWidget {
-  final Game game;
+  final String url;
   final double? height;
-  final double iconSize;
 
-  const GameCover({
-    super.key,
-    required this.game,
-    this.height,
-    this.iconSize = 56,
-  });
+  const GameCover({super.key, required this.url, this.height});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Image.network(
+      url,
       width: double.infinity,
       height: height,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [game.color1, game.color2],
-        ),
-      ),
-      child: Center(
-        child: Icon(game.icon, size: iconSize, color: Colors.white),
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stack) => SizedBox(
+        height: height,
+        child: const Center(child: Icon(Icons.broken_image, size: 48)),
       ),
     );
   }
